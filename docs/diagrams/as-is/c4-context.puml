@@ -1,0 +1,16 @@
+@startuml
+
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4.puml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(Customer, "Клиент")
+Person(Technical, "Техник")
+
+System(SmartHome, "Умный дом")
+System_Ext(SmartHomeDevices, "Устройства")
+
+Rel(Customer, SmartHome, "Управляет устройствами, мониторит температуру")
+Rel(Technical, SmartHome, "Подключает и настраивает устройства")
+Rel(SmartHome, SmartHomeDevices, "Управление устройствами, сбор телеметрии")
+
+@enduml
