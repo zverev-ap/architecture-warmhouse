@@ -1,0 +1,24 @@
+@startuml
+
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container(CustomerWebUI, "Веб интерфейс клиентов", "html,js")
+Container(EmployeeWebUI, "Веб интерфейс сотрудников", "html,js")
+
+Container(APIGateway, "API шлюз", "golang")
+ContainerDb(DeviceDatabase, "БД сервиса устройств", "postgres")
+
+Boundary(DeviceService, "Сервис устройств", "golang"){
+    Component(ControllerLayer, "Controller Layer")
+    Component(ServiceLayer, "Service Layer")
+    Component(RepositoryLayer, "Repository Layer")
+}
+
+Rel(CustomerWebUI, APIGateway, "HTTP")
+Rel(EmployeeWebUI, APIGateway, "HTTP")
+Rel(APIGateway, ControllerLayer, "GRPC")
+Rel(ControllerLayer, ServiceLayer, " ")
+Rel(ServiceLayer, RepositoryLayer, " ")
+Rel(RepositoryLayer, DeviceDatabase, " ")
+
+@enduml

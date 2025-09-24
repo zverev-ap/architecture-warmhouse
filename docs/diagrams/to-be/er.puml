@@ -1,0 +1,68 @@
+@startuml ERD
+title ER-диаграмма умного дома (логическая модель)
+
+entity User {
+  id: UUID
+  name: string
+  email: string
+  created_at: datetime
+  updated_at: datetime
+}
+
+entity Role {
+  id: UUID
+  name: string
+  created_at: datetime
+  updated_at: datetime
+}
+
+entity Identity {
+  id: UUID
+  user_id: UUID
+  login: string
+  hash_password: string
+  created_at: datetime
+  updated_at: datetime
+}
+
+entity DeviceType {
+  id: UUID
+  name: string
+  created_at: datetime
+  updated_at: datetime
+}
+
+entity Device {
+  id: UUID
+  type_id: UUID
+  serial_number: string
+  status: string
+  created_at: datetime
+  updated_at: datetime
+}
+
+entity UserDevice {
+  user_id: UUID
+  device_id: UUID
+  role: string
+  created_at: datetime
+}
+
+entity TelemetryData {
+  id: UUID
+  device_id: UUID
+  key: string
+  value: string
+  created_at: datetime
+  updated_at: datetime
+}
+
+User ||--o{ Role : has
+User ||--|| Identity : has
+User ||--o{ UserDevice : uses
+Device ||--o{ UserDevice : used_by
+DeviceType ||--o{ Device : classifies
+Device ||--o{ TelemetryData : produces
+
+@enduml
+

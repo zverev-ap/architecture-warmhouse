@@ -1,0 +1,49 @@
+@startuml
+
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4.puml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(Customer, "Клиент")
+Person(ServiceManager, "Менеджер по обслуживанию")
+Person(Admin, "Администратор")
+
+Container(CustomerWebUI, "Веб интерфейс клиентов", "html,js")
+Container(EmployeeWebUI, "Веб интерфейс сотрудников", "html,js")
+
+System_Boundary(SmartHome, "Умный дом") {
+  Container(APIGateway, "API шлюз", "golang")
+
+  Container(DeviceService, "Сервис устройств", "golang")
+  ContainerDb(DeviceDatabase, "БД сервиса устройств", "postgres")
+
+  Container(UserService, "Сервис пользователей", "golang")
+  ContainerDb(UserDatabase, "БД сервиса пользователей", "postgres")
+
+  Container(AuthService, "Сервис доступов пользователей", "golang")
+  ContainerDb(AuthDatabase, "БД сервиса доступов", "postgres")
+
+  Container(TelemetryService, "Сервис телеметрии", "golang")
+  ContainerDb(TelemetryDatabase, "БД сервиса телеметрии", "golang")
+}
+
+Container_Ext(SmartHomeDevices, "Устройства умного дома", "Датчики, камеры, светильники и т.д.")
+
+Rel(Customer, CustomerWebUI, "Веб браузер")
+Rel(ServiceManager, EmployeeWebUI, "Веб браузер")
+Rel(Admin, EmployeeWebUI, "Веб браузер")
+Rel(CustomerWebUI, APIGateway, "HTTP")
+Rel(EmployeeWebUI, APIGateway, "HTTP")
+
+Rel(APIGateway, UserService, "GRPC")
+Rel(APIGateway, AuthService, "GRPC")
+Rel(APIGateway, DeviceService, "GRPC")
+Rel(APIGateway, TelemetryService, "GRPC")
+
+Rel(TelemetryService, SmartHomeDevices, " ")
+Rel(DeviceService, SmartHomeDevices, " ")
+
+Rel(UserService, UserDatabase, " ")
+Rel(AuthService, AuthDatabase, " ")
+Rel(DeviceService, DeviceDatabase, " ")
+Rel(TelemetryService, TelemetryDatabase, " ")
+@enduml

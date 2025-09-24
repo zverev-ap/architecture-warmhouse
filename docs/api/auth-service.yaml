@@ -1,0 +1,454 @@
+openapi: 3.0.3
+info:
+  title: Auth Service API
+  description: API для аутентификации и авторизации пользователей системы умного дома
+  version: 1.0.0
+  contact:
+    name: Smart Home Team
+    email: support@smarthome.com
+
+paths:
+  /api/v1/auth/login:
+    post:
+      summary: Вход в систему
+      description: Аутентификация пользователя по логину и паролю
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Успешная аутентификация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Неверные учетные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/logout:
+    post:
+      summary: Выход из системы
+      description: Завершение сессии пользователя
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Успешный выход из системы
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Successfully logged out"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/register:
+    post:
+      summary: Регистрация нового клиента
+      description: Создание новой учетной записи клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Пользователь успешно зарегистрирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Пользователь с таким логином уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/refresh:
+    post:
+      summary: Обновление токена
+      description: Обновление access токена с помощью refresh токена
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  description: Refresh токен
+              required:
+                - refreshToken
+      responses:
+        '200':
+          description: Токены успешно обновлены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/verify:
+    post:
+      summary: Проверка токена
+      description: Проверка валидности access токена
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Токен валиден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenVerificationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/password/reset:
+    post:
+      summary: Запрос сброса пароля
+      description: Отправка запроса на сброс пароля
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Email пользователя
+              required:
+                - email
+      responses:
+        '200':
+          description: Запрос на сброс пароля отправлен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Password reset email sent"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/password/reset/confirm:
+    post:
+      summary: Подтверждение сброса пароля
+      description: Подтверждение сброса пароля с помощью токена
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: Токен сброса пароля
+                newPassword:
+                  type: string
+                  description: Новый пароль
+              required:
+                - token
+                - newPassword
+      responses:
+        '200':
+          description: Пароль успешно изменен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Password successfully reset"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Неверный или истекший токен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/change-password:
+    post:
+      summary: Изменение пароля
+      description: Изменение пароля авторизованного пользователя
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                  description: Текущий пароль
+                newPassword:
+                  type: string
+                  description: Новый пароль
+              required:
+                - currentPassword
+                - newPassword
+      responses:
+        '200':
+          description: Пароль успешно изменен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Password successfully changed"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        login:
+          type: string
+          description: Логин пользователя
+          example: "ivan.petrov@example.com"
+        password:
+          type: string
+          format: password
+          description: Пароль пользователя
+          example: "securePassword123"
+      required:
+        - login
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Access токен для авторизации
+        refreshToken:
+          type: string
+          description: Refresh токен для обновления access токена
+        expiresIn:
+          type: integer
+          description: Время жизни access токена в секундах
+          example: 3600
+        tokenType:
+          type: string
+          description: Тип токена
+          example: "Bearer"
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+        - accessToken
+        - refreshToken
+        - expiresIn
+        - tokenType
+        - user
+
+    RegisterRequest:
+      type: object
+      properties:
+        login:
+          type: string
+          description: Логин пользователя
+          example: "ivan.petrov@example.com"
+        password:
+          type: string
+          format: password
+          description: Пароль пользователя
+          example: "securePassword123"
+        name:
+          type: string
+          description: Имя пользователя
+          example: "Иван Петров"
+        email:
+          type: string
+          format: email
+          description: Email пользователя
+          example: "ivan.petrov@example.com"
+      required:
+        - login
+        - password
+        - name
+        - email
+
+    RegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Сообщение о результате регистрации
+          example: "User successfully registered"
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+        - message
+        - user
+
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: Новый access токен
+        refreshToken:
+          type: string
+          description: Новый refresh токен
+        expiresIn:
+          type: integer
+          description: Время жизни access токена в секундах
+          example: 3600
+        tokenType:
+          type: string
+          description: Тип токена
+          example: "Bearer"
+      required:
+        - accessToken
+        - refreshToken
+        - expiresIn
+        - tokenType
+
+    TokenVerificationResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+          description: Валидность токена
+        user:
+          $ref: '#/components/schemas/User'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Время истечения токена
+      required:
+        - valid
+        - user
+        - expiresAt
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор пользователя
+        login:
+          type: string
+          description: Логин пользователя
+        name:
+          type: string
+          description: Имя пользователя
+        email:
+          type: string
+          format: email
+          description: Email пользователя
+        createdAt:
+          type: string
+          format: date-time
+          description: Дата создания пользователя
+      required:
+        - id
+        - login
+        - name
+        - email
+        - createdAt
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Код ошибки
+        message:
+          type: string
+          description: Сообщение об ошибке
+        details:
+          type: string
+          description: Дополнительные детали ошибки
+      required:
+        - code
+        - message
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Неверный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Неавторизованный доступ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+

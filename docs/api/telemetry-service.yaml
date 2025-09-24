@@ -1,0 +1,675 @@
+openapi: 3.0.3
+info:
+  title: Telemetry Service API
+  description: API для сбора, хранения и анализа телеметрии устройств системы умного дома
+  version: 1.0.0
+  contact:
+    name: Smart Home Team
+    email: support@smarthome.com
+
+paths:
+  /api/v1/telemetry/data:
+    post:
+      summary: Отправить данные телеметрии
+      description: Принимает данные телеметрии от устройств
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryDataRequest'
+      responses:
+        '201':
+          description: Данные телеметрии успешно сохранены
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Telemetry data saved successfully"
+                  recordId:
+                    type: string
+                    format: uuid
+                    description: Идентификатор сохраненной записи
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      summary: Получить данные телеметрии
+      description: Возвращает данные телеметрии с фильтрацией и пагинацией
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deviceId
+          in: query
+          description: Фильтр по устройству
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: key
+          in: query
+          description: Фильтр по ключу телеметрии
+          required: false
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          description: Начальная дата для фильтрации
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          description: Конечная дата для фильтрации
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          description: Номер страницы
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Количество записей на странице
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+      responses:
+        '200':
+          description: Данные телеметрии
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TelemetryData'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/telemetry/data/batch:
+    post:
+      summary: Отправить пакет данных телеметрии
+      description: Принимает пакет данных телеметрии от устройств
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchTelemetryDataRequest'
+      responses:
+        '201':
+          description: Пакет данных телеметрии успешно сохранен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Batch telemetry data saved successfully"
+                  savedCount:
+                    type: integer
+                    description: Количество сохраненных записей
+                  recordIds:
+                    type: array
+                    items:
+                      type: string
+                      format: uuid
+                    description: Идентификаторы сохраненных записей
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/telemetry/data/{deviceId}/latest:
+    get:
+      summary: Получить последние данные устройства
+      description: Возвращает последние данные телеметрии для конкретного устройства
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Уникальный идентификатор устройства
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          description: Количество последних записей
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Последние данные телеметрии устройства
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deviceId:
+                    type: string
+                    format: uuid
+                  latestData:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TelemetryData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/telemetry/data/{deviceId}/aggregated:
+    get:
+      summary: Получить агрегированные данные устройства
+      description: Возвращает агрегированные данные телеметрии для устройства за период
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Уникальный идентификатор устройства
+          schema:
+            type: string
+            format: uuid
+        - name: key
+          in: query
+          description: Ключ телеметрии для агрегации
+          required: true
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          description: Начальная дата для агрегации
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          description: Конечная дата для агрегации
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: aggregationType
+          in: query
+          description: Тип агрегации
+          required: true
+          schema:
+            type: string
+            enum: [avg, min, max, sum, count]
+        - name: interval
+          in: query
+          description: Интервал агрегации
+          required: false
+          schema:
+            type: string
+            enum: [1m, 5m, 15m, 1h, 1d]
+            default: "1h"
+      responses:
+        '200':
+          description: Агрегированные данные телеметрии
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deviceId:
+                    type: string
+                    format: uuid
+                  key:
+                    type: string
+                  aggregationType:
+                    type: string
+                  interval:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AggregatedData'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/telemetry/data/{deviceId}/statistics:
+    get:
+      summary: Получить статистику данных устройства
+      description: Возвращает статистическую информацию по данным телеметрии устройства
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: Уникальный идентификатор устройства
+          schema:
+            type: string
+            format: uuid
+        - name: key
+          in: query
+          description: Ключ телеметрии для статистики
+          required: true
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          description: Начальная дата для статистики
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          description: Конечная дата для статистики
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Статистика данных телеметрии
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelemetryStatistics'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/telemetry/alerts:
+    get:
+      summary: Получить активные алерты
+      description: Возвращает список активных алертов по телеметрии
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: deviceId
+          in: query
+          description: Фильтр по устройству
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: severity
+          in: query
+          description: Фильтр по уровню критичности
+          required: false
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+        - name: page
+          in: query
+          description: Номер страницы
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Количество записей на странице
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Список активных алертов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    TelemetryData:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор записи телеметрии
+        deviceId:
+          type: string
+          format: uuid
+          description: Идентификатор устройства
+        key:
+          type: string
+          description: Ключ телеметрии
+          example: "temperature"
+        value:
+          type: string
+          description: Значение телеметрии
+          example: "23.5"
+        unit:
+          type: string
+          description: Единица измерения
+          example: "°C"
+        timestamp:
+          type: string
+          format: date-time
+          description: Время получения данных
+        metadata:
+          type: object
+          description: Дополнительные метаданные
+          additionalProperties: true
+      required:
+        - id
+        - deviceId
+        - key
+        - value
+        - timestamp
+
+    TelemetryDataRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+          description: Идентификатор устройства
+        key:
+          type: string
+          description: Ключ телеметрии
+          example: "temperature"
+        value:
+          type: string
+          description: Значение телеметрии
+          example: "23.5"
+        unit:
+          type: string
+          description: Единица измерения
+          example: "°C"
+        timestamp:
+          type: string
+          format: date-time
+          description: Время получения данных
+        metadata:
+          type: object
+          description: Дополнительные метаданные
+          additionalProperties: true
+      required:
+        - deviceId
+        - key
+        - value
+
+    BatchTelemetryDataRequest:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+          description: Идентификатор устройства
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+                description: Ключ телеметрии
+              value:
+                type: string
+                description: Значение телеметрии
+              unit:
+                type: string
+                description: Единица измерения
+              timestamp:
+                type: string
+                format: date-time
+                description: Время получения данных
+              metadata:
+                type: object
+                description: Дополнительные метаданные
+                additionalProperties: true
+            required:
+              - key
+              - value
+          description: Массив данных телеметрии
+      required:
+        - deviceId
+        - data
+
+    AggregatedData:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Время агрегации
+        value:
+          type: number
+          description: Агрегированное значение
+        count:
+          type: integer
+          description: Количество записей в интервале
+      required:
+        - timestamp
+        - value
+        - count
+
+    TelemetryStatistics:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+          description: Идентификатор устройства
+        key:
+          type: string
+          description: Ключ телеметрии
+        period:
+          type: object
+          properties:
+            startDate:
+              type: string
+              format: date-time
+            endDate:
+              type: string
+              format: date-time
+          description: Период статистики
+        statistics:
+          type: object
+          properties:
+            count:
+              type: integer
+              description: Количество записей
+            avg:
+              type: number
+              description: Среднее значение
+            min:
+              type: number
+              description: Минимальное значение
+            max:
+              type: number
+              description: Максимальное значение
+            sum:
+              type: number
+              description: Сумма значений
+            stdDev:
+              type: number
+              description: Стандартное отклонение
+          description: Статистические показатели
+      required:
+        - deviceId
+        - key
+        - statistics
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор алерта
+        deviceId:
+          type: string
+          format: uuid
+          description: Идентификатор устройства
+        key:
+          type: string
+          description: Ключ телеметрии
+        condition:
+          type: string
+          description: Условие срабатывания алерта
+        threshold:
+          type: string
+          description: Пороговое значение
+        currentValue:
+          type: string
+          description: Текущее значение
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+          description: Уровень критичности
+        status:
+          type: string
+          enum: [active, resolved, acknowledged]
+          description: Статус алерта
+        createdAt:
+          type: string
+          format: date-time
+          description: Время создания алерта
+        resolvedAt:
+          type: string
+          format: date-time
+          description: Время разрешения алерта
+        message:
+          type: string
+          description: Сообщение алерта
+      required:
+        - id
+        - deviceId
+        - key
+        - condition
+        - threshold
+        - currentValue
+        - severity
+        - status
+        - createdAt
+        - message
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: Текущая страница
+        limit:
+          type: integer
+          description: Количество записей на странице
+        total:
+          type: integer
+          description: Общее количество записей
+        pages:
+          type: integer
+          description: Общее количество страниц
+      required:
+        - page
+        - limit
+        - total
+        - pages
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Код ошибки
+        message:
+          type: string
+          description: Сообщение об ошибке
+        details:
+          type: string
+          description: Дополнительные детали ошибки
+      required:
+        - code
+        - message
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Неверный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Неавторизованный доступ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
