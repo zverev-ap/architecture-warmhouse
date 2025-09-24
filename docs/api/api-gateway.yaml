@@ -9,7 +9,7 @@ info:
 
 paths:
   # Аутентификация и авторизация
-  /auth/login:
+  /api/v1/auth/login:
     post:
       summary: Вход в систему
       description: Аутентификация пользователя через API Gateway
@@ -33,7 +33,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/logout:
+  /api/v1/auth/logout:
     post:
       summary: Выход из системы
       description: Завершение сессии пользователя
@@ -49,7 +49,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/register:
+  /api/v1/auth/register:
     post:
       summary: Регистрация нового пользователя
       description: Создание новой учетной записи пользователя
@@ -75,7 +75,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/refresh:
+  /api/v1/auth/refresh:
     post:
       summary: Обновление токена
       description: Обновление access токена с помощью refresh токена
@@ -105,7 +105,7 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # Управление пользователями
-  /users:
+  /api/v1/users:
     get:
       summary: Получить список пользователей
       description: Возвращает список всех пользователей с пагинацией
@@ -175,7 +175,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /users/{userId}:
+  /api/v1/users/{userId}:
     get:
       summary: Получить пользователя по ID
       description: Возвращает информацию о конкретном пользователе
@@ -265,7 +265,7 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # Управление устройствами
-  /devices:
+  /api/v1/devices:
     get:
       summary: Получить список устройств
       description: Возвращает список устройств пользователя
@@ -344,7 +344,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /devices/{deviceId}:
+  /api/v1/devices/{deviceId}:
     get:
       summary: Получить устройство по ID
       description: Возвращает информацию о конкретном устройстве
@@ -433,7 +433,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /devices/{deviceId}/status:
+  /api/v1/devices/{deviceId}/status:
     patch:
       summary: Изменить статус устройства
       description: Изменяет статус устройства
@@ -477,7 +477,7 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # Телеметрия
-  /telemetry/data:
+  /api/v1/telemetry/data:
     get:
       summary: Получить данные телеметрии
       description: Возвращает данные телеметрии с фильтрацией
@@ -537,7 +537,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/data/{deviceId}/latest:
+  /api/v1/telemetry/data/{deviceId}/latest:
     get:
       summary: Получить последние данные устройства
       description: Возвращает последние данные телеметрии для устройства
@@ -581,7 +581,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/data/{deviceId}/statistics:
+  /api/v1/telemetry/data/{deviceId}/statistics:
     get:
       summary: Получить статистику данных устройства
       description: Возвращает статистическую информацию по данным телеметрии
@@ -628,7 +628,7 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # Публичные эндпоинты для устройств (без аутентификации)
-  /device/telemetry:
+  /api/v1/device/telemetry:
     post:
       summary: Отправить данные телеметрии от устройства
       description: Принимает данные телеметрии от устройств (публичный эндпоинт)
@@ -999,3 +999,4 @@ tags:
     description: Работа с телеметрией
   - name: Device Telemetry
     description: Публичные эндпоинты для устройств
+

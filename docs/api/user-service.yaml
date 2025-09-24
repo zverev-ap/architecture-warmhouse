@@ -8,7 +8,7 @@ info:
     email: support@smarthome.com
 
 paths:
-  /users:
+  /api/v1/users:
     get:
       summary: Получить список пользователей
       description: Возвращает список всех пользователей с пагинацией
@@ -70,7 +70,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /users/{userId}:
+  /api/v1/users/{userId}:
     get:
       summary: Получить пользователя по ID
       description: Возвращает информацию о конкретном пользователе
@@ -144,7 +144,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /users/{userId}/roles:
+  /api/v1/users/{userId}/roles:
     get:
       summary: Получить роли пользователя
       description: Возвращает список ролей пользователя
@@ -357,3 +357,4 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+

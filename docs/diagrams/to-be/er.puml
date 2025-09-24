@@ -34,12 +34,18 @@ entity DeviceType {
 
 entity Device {
   id: UUID
-  owner_id: UUID
   type_id: UUID
   serial_number: string
   status: string
   created_at: datetime
   updated_at: datetime
+}
+
+entity UserDevice {
+  user_id: UUID
+  device_id: UUID
+  role: string
+  created_at: datetime
 }
 
 entity TelemetryData {
@@ -53,7 +59,8 @@ entity TelemetryData {
 
 User ||--o{ Role : has
 User ||--|| Identity : has
-User ||--o{ Device : owns
+User ||--o{ UserDevice : uses
+Device ||--o{ UserDevice : used_by
 DeviceType ||--o{ Device : classifies
 Device ||--o{ TelemetryData : produces
 

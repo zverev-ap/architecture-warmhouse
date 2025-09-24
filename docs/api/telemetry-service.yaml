@@ -8,7 +8,7 @@ info:
     email: support@smarthome.com
 
 paths:
-  /telemetry/data:
+  /api/v1/telemetry/data:
     post:
       summary: Отправить данные телеметрии
       description: Принимает данные телеметрии от устройств
@@ -107,7 +107,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/data/batch:
+  /api/v1/telemetry/data/batch:
     post:
       summary: Отправить пакет данных телеметрии
       description: Принимает пакет данных телеметрии от устройств
@@ -142,7 +142,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/data/{deviceId}/latest:
+  /api/v1/telemetry/data/{deviceId}/latest:
     get:
       summary: Получить последние данные устройства
       description: Возвращает последние данные телеметрии для конкретного устройства
@@ -187,7 +187,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/data/{deviceId}/aggregated:
+  /api/v1/telemetry/data/{deviceId}/aggregated:
     get:
       summary: Получить агрегированные данные устройства
       description: Возвращает агрегированные данные телеметрии для устройства за период
@@ -266,7 +266,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/data/{deviceId}/statistics:
+  /api/v1/telemetry/data/{deviceId}/statistics:
     get:
       summary: Получить статистику данных устройства
       description: Возвращает статистическую информацию по данным телеметрии устройства
@@ -316,7 +316,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /telemetry/alerts:
+  /api/v1/telemetry/alerts:
     get:
       summary: Получить активные алерты
       description: Возвращает список активных алертов по телеметрии
@@ -672,3 +672,4 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+

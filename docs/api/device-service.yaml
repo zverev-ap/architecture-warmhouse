@@ -8,7 +8,7 @@ info:
     email: support@smarthome.com
 
 paths:
-  /devices:
+  /api/v1/devices:
     get:
       summary: Получить список устройств
       description: Возвращает список устройств пользователя с пагинацией и фильтрацией
@@ -91,7 +91,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /devices/{deviceId}:
+  /api/v1/devices/{deviceId}:
     get:
       summary: Получить устройство по ID
       description: Возвращает информацию о конкретном устройстве
@@ -177,7 +177,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /devices/{deviceId}/status:
+  /api/v1/devices/{deviceId}/status:
     patch:
       summary: Изменить статус устройства
       description: Изменяет статус устройства
@@ -220,7 +220,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /devices/{deviceId}/telemetry:
+  /api/v1/devices/{deviceId}/telemetry:
     get:
       summary: Получить телеметрию устройства
       description: Возвращает последние данные телеметрии устройства
@@ -265,7 +265,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /device-types:
+  /api/v1/device-types:
     get:
       summary: Получить список типов устройств
       description: Возвращает список всех доступных типов устройств

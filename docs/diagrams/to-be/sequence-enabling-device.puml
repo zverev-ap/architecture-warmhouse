@@ -1,0 +1,27 @@
+@startuml
+title Последовательность: Включение устройства
+
+actor User as U
+participant "Web UI" as UI
+participant "API Gateway" as GW
+participant "Auth Service" as AUTH
+participant "Device Service" as DEV
+
+U -> UI: Нажимает "Включить устройство"
+UI -> GW: HTTP запрос на включение устройства
+activate GW
+GW -> AUTH: gRPC запрос на проверку JWT и получение доступов и роли
+AUTH --> GW: Доступы, роли, id пользователя
+GW -> DEV: Обогащенный запрос доступами и ролями gRPC запрос на включение устройства
+activate DEV
+DEV -> DEV: Проверка прав
+DEV -> DEV: Обновление статуса устройства
+DEV --> GW: ОК
+deactivate DEV
+GW --> UI: 200 OK
+deactivate GW
+UI --> U: Показать новый статус устройства
+
+@enduml
+
+

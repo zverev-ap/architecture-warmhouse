@@ -8,7 +8,7 @@ info:
     email: support@smarthome.com
 
 paths:
-  /auth/login:
+  /api/v1/auth/login:
     post:
       summary: Вход в систему
       description: Аутентификация пользователя по логину и паролю
@@ -36,7 +36,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/logout:
+  /api/v1/auth/logout:
     post:
       summary: Выход из системы
       description: Завершение сессии пользователя
@@ -58,7 +58,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/register:
+  /api/v1/auth/register:
     post:
       summary: Регистрация нового клиента
       description: Создание новой учетной записи клиента
@@ -86,7 +86,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/refresh:
+  /api/v1/auth/refresh:
     post:
       summary: Обновление токена
       description: Обновление access токена с помощью refresh токена
@@ -114,7 +114,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/verify:
+  /api/v1/auth/verify:
     post:
       summary: Проверка токена
       description: Проверка валидности access токена
@@ -132,7 +132,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/password/reset:
+  /api/v1/auth/password/reset:
     post:
       summary: Запрос сброса пароля
       description: Отправка запроса на сброс пароля
@@ -167,7 +167,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/password/reset/confirm:
+  /api/v1/auth/password/reset/confirm:
     post:
       summary: Подтверждение сброса пароля
       description: Подтверждение сброса пароля с помощью токена
@@ -209,7 +209,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /auth/change-password:
+  /api/v1/auth/change-password:
     post:
       summary: Изменение пароля
       description: Изменение пароля авторизованного пользователя
@@ -451,3 +451,4 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+
